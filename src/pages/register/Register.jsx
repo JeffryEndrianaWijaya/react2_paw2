@@ -2,12 +2,14 @@ import { useForm } from 'react-hook-form'
 import registerSchema from './Schemas/register-schemas'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
+import http from '../../utils/http'
 
 const Register = () => {
   const[isSubmit, setIsSubmit] = useState(false)
   const {
     register, 
-    handleSubmit, 
+    handleSubmit,
+    setError, 
     formState: {errors},
   } = useForm({
     resolver : zodResolver(registerSchema)
@@ -18,9 +20,28 @@ const Register = () => {
 
     console.log(data)
     
-    await new Promise(resolve => setTimeout(resolve, 5000))
+    try{
+      const response = await http.post('/register', data)
 
-    setIsSubmit(false)
+      console.log(response.data)
+    } catch(error){
+      console.error(error)
+
+      const apiErrors = error.response?.data?.errors
+
+      if(apiErrors) {
+        for(const field in apiErrors){
+            setError(field, {
+              message : apiErrors[field]
+            })
+        }
+
+        return
+      } 
+
+    }finally{
+      setIsSubmit(false)
+    }
   }
 
 
